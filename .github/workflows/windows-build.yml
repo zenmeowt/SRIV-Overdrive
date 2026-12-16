@@ -1,0 +1,33 @@
+name: Windows Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package development preview
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item build/Release/SRIV-Overdrive.exe dist/
+          Copy-Item README.md dist/
+          Compress-Archive -Path dist/* -DestinationPath SRIV-Overdrive-dev-preview.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRIV-Overdrive-dev-preview
+          path: SRIV-Overdrive-dev-preview.zip
+          if-no-files-found: error
