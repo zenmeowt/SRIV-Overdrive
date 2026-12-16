@@ -2,6 +2,7 @@
 #include <commctrl.h>
 #include <array>
 #include <string_view>
+#include <string>
 
 namespace {
 constexpr wchar_t kClassName[] = L"SRIVOverdriveWindow";
